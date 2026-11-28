@@ -10,7 +10,7 @@ sample content; edit `site/index.html` to make it yours.
 |---|---|
 | FR2 - repository must contain a Dockerfile | `Dockerfile` in the repo root |
 | FR5 - run the test suite during the build | `tests/test_site.py` runs in the Dockerfile's `test` stage; a failing test fails `docker build` |
-| FR6 - build image from the Dockerfile | Multi-stage build: test, stamp version, nginx runtime (non-root, port 8080) |
+| FR6 - build image from the Dockerfile | Multi-stage build: test and stamp version in the build stage; serve static files from nginx (non-root, port 8080) |
 | FR7 / FR8 - commit and build metadata | HTML, CSS, JS, nginx config and tests live in separate files, so commits vary in files and lines changed |
 | FR10 - deploy to isolated K8s namespace | `k8s/deployment.yaml`, `k8s/service.yaml` (no hard-coded namespace) |
 | FR11 - live health and traffic metrics | `/healthz` for probes, `/nginx_status` (cluster-internal) for connection/request counters; CPU and memory come from Kubernetes; error rate and latency come from probing `/` |

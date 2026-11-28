@@ -2,36 +2,22 @@
 # Build:  docker build -t portfolio-site .
 # Run:    docker run --rm -p 8080:8080 portfolio-site     (then open http://localhost:8080)
 
-# --- Stage 1: run the test suite. A failing test fails the whole build. ---
-FROM python:3.12-alpine AS test
+# --- Build stage: test the site and stamp its release metadata. ---
+FROM python:3.12-alpine AS build
 WORKDIR /src
 COPY site ./site
 COPY tests ./tests
-RUN python -m unittest discover -s tests -v && touch /tests.passed
-
-# --- Stage 2: stamp the build with version info (served at /version.json) ---
-FROM alpine:3.20 AS assemble
 ARG APP_VERSION=1.0.0
 ARG GIT_SHA=unknown
 ARG BUILD_TIME=unknown
-COPY site /site
-RUN printf '{"version":"%s","git_sha":"%s","built_at":"%s"}\n' \
-      "$APP_VERSION" "$GIT_SHA" "$BUILD_TIME" > /site/version.json
+RUN python -m unittest discover -s tests -v \
+ && printf '{"version":"%s","git_sha":"%s","built_at":"%s"}\n' \
+      "$APP_VERSION" "$GIT_SHA" "$BUILD_TIME" > site/version.json
 
-# --- Stage 3: runtime image (nginx as non-root, listens on 8080) ---
+# --- Runtime image: only nginx and the static site. ---
 FROM nginxinc/nginx-unprivileged:1.27-alpine
-# The deployment platform runs pytest against the final image. Keep the same
-# suite available there so its test step doesn't get skipped.
-USER root
-RUN apk add --no-cache python3 py3-pytest
-WORKDIR /opt/portfolio
-COPY tests /opt/portfolio/tests
-USER 101
-# Copying this marker makes the test stage a dependency of the final image,
-# so tests always run, even with BuildKit.
-COPY --from=test /tests.passed /tmp/.tests-passed
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY --from=assemble /site /usr/share/nginx/html
+COPY --from=build /src/site /usr/share/nginx/html
 
 EXPOSE 8080
 
