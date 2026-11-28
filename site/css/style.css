@@ -57,6 +57,9 @@ h1, h2, h3 { font-family: var(--serif); }
 .about .section-heading { display: block; margin: 0; }
 .about .section-heading h2 span { color: #8b9e4a; }
 .about-copy { max-width: 540px; align-self: end; }
+.experience { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 8vw, 8rem); }
+.experience .section-heading { display: block; margin: 0; }
+.experience .section-heading h2 span { color: #8b9e4a; }
 .about-copy p { color: #56615a; }
 .skills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.8rem; }
 .skills span { padding: .45rem .75rem; border: 1px solid #d5d8cf; border-radius: 99px; color: #56615a; font-size: .75rem; }
@@ -82,7 +85,7 @@ h1, h2, h3 { font-family: var(--serif); }
   .section-heading { display: block; }
   .project { grid-template-columns: 2rem minmax(0, 1fr); gap: .5rem 1rem; }
   .project-type { grid-column: 2; justify-self: start; text-align: left; padding-top: .3rem; }
-  .about { grid-template-columns: 1fr; }
+  .about, .experience { grid-template-columns: 1fr; }
   .site-footer { flex-wrap: wrap; padding-top: 1.2rem; padding-bottom: 1.2rem; }
 }
 
